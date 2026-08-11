@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Portfolio Forge — Universal Portfolio Intake</title>
+<style>
+:root{
+  --bg:#f4f1e8;--paper:#fffdf7;--ink:#15130f;--muted:#625d54;
+  --line:#d8d0bf;--accent:#ff4d1c;--green:#2c5a4a;--danger:#b42318;
+  --shadow:4px 4px 0 var(--ink);--radius:4px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:0 24px 80px}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(244,241,232,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;letter-spacing:-.04em}.brand b{color:var(--accent)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:9px 13px;border-radius:var(--radius);font-size:12px}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.hero{padding:62px 0 34px;border-bottom:3px solid var(--ink)}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-size:clamp(44px,8vw,88px);line-height:.9;margin:13px 0 20px;letter-spacing:-.055em}
+h1 em{color:var(--accent);font-weight:400}
+.hero p{max-width:720px;color:var(--muted);font-size:14px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.badge{border:1px solid var(--line);padding:6px 9px;background:var(--paper);font-size:11px}
+.progress{position:sticky;top:54px;z-index:90;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.progressbar{height:7px;border:1px solid var(--ink);background:var(--line);overflow:hidden}
+.progressbar i{display:block;height:100%;width:0;background:var(--accent);transition:.25s}
+.progress-info{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:210px 1fr;gap:36px}
+.sidebar{padding-top:30px}
+.stepnav{position:sticky;top:116px;display:grid;gap:5px}
+.stepnav button{border:0;background:transparent;text-align:left;padding:9px 10px;color:var(--muted);font-size:11px;border-left:2px solid transparent}
+.stepnav button.active{color:var(--ink);border-left-color:var(--accent);font-weight:800;background:var(--paper)}
+.stepnav button.done{color:var(--green)}
+main{min-width:0}
+.step{display:none;padding:42px 0 10px}
+.step.active{display:block;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.stepno{font:italic 15px Georgia;color:var(--accent)}
+h2{font:600 34px/1.05 Georgia,serif;margin:5px 0 8px;letter-spacing:-.03em}
+.desc{max-width:680px;color:var(--muted);margin:0 0 28px;font-size:13px}
+.card{border:1.5px solid var(--ink);background:var(--paper);padding:20px;margin-bottom:16px;border-radius:var(--radius)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.field{margin-bottom:18px}.field:last-child{margin-bottom:0}
+label.title{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.hint{display:block;color:var(--muted);font-size:11px;text-transform:none;letter-spacing:0;font-weight:400;margin-top:3px}
+input[type=text],input[type=email],input[type=url],input[type=tel],input[type=number],textarea,select{
+  width:100%;border:1.5px solid var(--ink);background:#fffefa;padding:11px 12px;border-radius:var(--radius);outline:0;color:var(--ink)
+}
+textarea{min-height:95px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:2px 2px 0 var(--accent)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{position:relative}.choice input{position:absolute;opacity:0}
+.choice span{display:block;border:1.5px solid var(--ink);background:var(--paper);padding:8px 12px;border-radius:22px;font-size:12px}
+.choice input:checked+span{background:var(--ink);color:var(--paper)}
+.choice input:checked+span:before{content:"✓ ";color:var(--accent);font-weight:800}
+.radio-list{display:grid;gap:8px}.radio{display:flex;gap:10px;border:1px solid var(--line);padding:11px;background:var(--paper)}
+.radio:has(input:checked){border-color:var(--accent);box-shadow:2px 2px 0 var(--accent)}
+.radio input{accent-color:var(--accent);margin-top:4px}
+.project{position:relative;border:1.5px solid var(--ink);padding:18px;background:#fffefa;margin-bottom:12px}
+.remove{position:absolute;right:10px;top:10px;border:0;background:none;text-decoration:underline;color:var(--muted);font-size:11px}
+.add{width:100%;padding:12px;border:1.5px dashed var(--ink);background:transparent;font-size:12px;text-transform:uppercase}
+.add:hover{background:var(--ink);color:var(--paper)}
+.nav{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:22px 0;margin-top:30px}
+.nav .right{display:flex;gap:8px}
+.summary{white-space:pre-wrap;border:1.5px solid var(--ink);background:var(--paper);padding:20px;max-height:520px;overflow:auto;font-size:11.5px;line-height:1.7}
+.notice{border-left:4px solid var(--green);background:#eaf1ec;padding:12px 14px;color:#23483b;font-size:12px;margin-bottom:16px}
+.status{font-size:11px;color:var(--muted);min-height:17px}
+.footer-note{text-align:center;color:var(--muted);font-size:10px;margin-top:35px}
+.empty{padding:20px;border:1px dashed var(--line);color:var(--muted)}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}.sidebar{display:none}.grid3{grid-template-columns:1fr 1fr}
+ .progress{top:54px}
+}
+@media(max-width:600px){
+ .app{padding:0 15px 50px}.topbar-inner{padding:10px 15px}.grid2,.grid3{grid-template-columns:1fr}
+ .top-actions .btn:nth-child(1),.top-actions .btn:nth-child(2){display:none}
+ h2{font-size:29px}
+}
+@media print{
+ body{background:#fff}.topbar,.progress,.sidebar,.nav,.hero .badges{display:none!important}
+ .app{max-width:none;padding:0}.layout{display:block}.step{display:block!important;padding:20px 0}
+ .card,.project,.summary{break-inside:avoid}.hero{display:block;border-bottom:2px solid #000;padding:0 0 20px}
+ h1{font-size:44px}.step:not(:first-of-type){page-break-before:auto}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">PORTFOLIO <b>FORGE</b></div>
+    <div class="top-actions">
+      <button class="btn" id="saveBtn">Save draft</button>
+      <button class="btn" id="importBtn">Import JSON</button>
+      <button class="btn" id="exportBtn">Export JSON</button>
+      <button class="btn danger" id="resetBtn">Reset</button>
+      <input id="fileInput" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <section class="hero">
+    <div class="eyebrow">Universal professional portfolio intake</div>
+    <h1>Build the brief.<br><em>Own the story.</em></h1>
+    <p>One reusable, profession-agnostic intake system for designers, developers, photographers, engineers, architects, writers, consultants, artists, marketers, students, creators, freelancers and other professionals.</p>
+    <div class="badges">
+      <span class="badge">LOCAL-FIRST</span><span class="badge">NO DATABASE</span><span class="badge">AUTO-SAVE</span>
+      <span class="badge">JSON EXPORT / IMPORT</span><span class="badge">PRINT / PDF</span><span class="badge">STATIC-HOST READY</span>
+    </div>
+  </section>
+
+  <div class="progress">
+    <div class="progressbar"><i id="progressFill"></i></div>
+    <div class="progress-info"><span id="stepLabel">Section 1 of 8</span><span id="stepName">Profile</span></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar"><nav class="stepnav" id="stepNav"></nav></aside>
+    <main>
+      <form id="form" autocomplete="on">
+
+        <section class="step active" data-step="1">
+          <div class="stepno">01</div><h2>Professional profile</h2>
+          <p class="desc">The identity layer. These details can power the hero, about section, contact page and SEO.</p>
+          <div class="card">
+            <div class="grid2">
+              <div class="field"><label class="title">Full name</label><input name="name" placeholder="e.g. Varun Kumar"></div>
+              <div class="field"><label class="title">Professional title</label><input name="title" placeholder="e.g. Full Stack Developer"></div>
+            </div>
+            <div class="field"><label class="title">Primary profession / industry <span class="hint">Use any profession: developer, doctor, architect, photographer, lawyer, teacher, consultant, etc.</span></label><input name="profession" placeholder="e.g. Software Developer"></div>
+            <div class="field"><label class="title">Tagline</label><input name="tagline" placeholder="A memorable one-line description of your value"></div>
+            <div class="grid2">
+              <div class="field"><label class="title">Email</label><input type="email" name="email" placeholder="you@example.com"></div>
+              <div class="field"><label class="title">Phone / WhatsApp</label><input type="tel" name="phone" placeholder="+91 ..."></div>
+            </div>
+            <div class="grid3">
+              <div class="field"><label class="title">Location</label><input name="location" placeholder="City, Country"></div>
+              <div class="field"><label class="title">Experience</label><input name="experience" placeholder="e.g. 4 years"></div>
+              <div class="field"><label class="title">Current status</label>
+                <select name="status"><option value="">Select</option><option>Freelancer</option><option>Full-time professional</option><option>Student</option><option>Founder / Entrepreneur</option><option>Job seeker</option><option>Agency / Studio</option><option>Other</option></select>
+              </div>
+            </div>
+            <div class="field"><label class="title">Professional bio <span class="hint">2–5 sentences. Focus on expertise, story and the kind of work you want.</span></label><textarea name="bio" placeholder="Tell the story behind your professional work..."></textarea></div>
+          </div>
+        </section>
+
+        <section class="step" data-step="2">
+          <div class="stepno">02</div><h2>Expertise & services</h2>
+          <p class="desc">Select broad areas and add custom skills. The product does not assume a specific profession.</p>
+          <div class="card">
+            <div class="field"><label class="title">Professional categories</label>
+              <div class="choices">
+                <label class="choice"><input type="checkbox" name="category" value="Technology"><span>Technology</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Design"><span>Design</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Photography"><span>Photography</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Video / Film"><span>Video / Film</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Writing / Content"><span>Writing / Content</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Marketing"><span>Marketing</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Business / Consulting"><span>Business / Consulting</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Architecture / Interior"><span>Architecture / Interior</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Education"><span>Education</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Art / Creative"><span>Art / Creative</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Science / Research"><span>Science / Research</span></label>
+                <label class="choice"><input type="checkbox" name="category" value="Other"><span>Other</span></label>
+              </div>
+            </div>
+            <div class="field"><label class="title">Core skills <span class="hint">Comma separated</span></label><textarea name="skills" placeholder="JavaScript, React, UI design, project management..."></textarea></div>
+            <div class="field"><label class="title">Services / things you offer <span class="hint">Useful for freelancers and businesses; optional for job-seekers.</span></label><textarea name="services" placeholder="Web development, branding, consulting, photography sessions..."></textarea></div>
+            <div class="field"><label class="title">Tools / technologies / equipment</label><textarea name="tools" placeholder="VS Code, Figma, Canon R6, AutoCAD, Python, Adobe CC..."></textarea></div>
+            <div class="field"><label class="title">Industries you have worked with</label><input name="industries" placeholder="Healthcare, SaaS, education, retail..."></div>
+          </div>
+        </section>
+
+        <section class="step" data-step="3">
+          <div class="stepno">03</div><h2>Featured work</h2>
+          <p class="desc">Add projects, case studies, publications, products, research, campaigns, clients or any other proof of work.</p>
+          <div id="projects"></div>
+          <button class="add" type="button" id="addProject">+ Add work item</button>
+        </section>
+
+        <section class="step" data-step="4">
+          <div class="stepno">04</div><h2>Career & credibility</h2>
+          <p class="desc">This section adapts equally well to a freelancer, graduate, executive, creator or specialist.</p>
+          <div class="card">
+            <div class="field"><label class="title">Work experience <span class="hint">Company / role / dates / achievements. One entry per paragraph.</span></label><textarea name="experienceDetails" placeholder="Company — Role — 2024–Present&#10;• Achievement&#10;• Achievement"></textarea></div>
+            <div class="field"><label class="title">Education</label><textarea name="education" placeholder="Degree — Institution — Year"></textarea></div>
+            <div class="field"><label class="title">Certifications / licenses / memberships</label><textarea name="certifications" placeholder="Certification — Issuer — Year"></textarea></div>
+            <div class="field"><label class="title">Awards / achievements</label><textarea name="achievements" placeholder="Award, rank, milestone, publication, competition result..."></textarea></div>
+            <div class="field"><label class="title">Publications / talks / media</label><textarea name="publications" placeholder="Articles, books, research papers, talks, podcasts, interviews..."></textarea></div>
+          </div>
+        </section>
+
+        <section class="step" data-step="5">
+          <div class="stepno">05</div><h2>Portfolio experience</h2>
+          <p class="desc">Define how visitors should consume your work. These choices can be translated into the eventual portfolio UI.</p>
+          <div class="card">
+            <div class="field"><label class="title">Primary portfolio layout</label>
+              <div class="radio-list">
+                <label class="radio"><input type="radio" name="layout" value="Grid"><span><b>Grid</b><br><small>Clean and scannable.</small></span></label>
+                <label class="radio"><input type="radio" name="layout" value="Masonry"><span><b>Masonry</b><br><small>Flexible image proportions.</small></span></label>
+                <label class="radio"><input type="radio" name="layout" value="Case studies"><span><b>Case studies</b><br><small>Best for detailed professional work.</small></span></label>
+                <label class="radio"><input type="radio" name="layout" value="Timeline"><span><b>Timeline</b><br><small>Good for careers, experience and research.</small></span></label>
+                <label class="radio"><input type="radio" name="layout" value="Mixed"><span><b>Mixed</b><br><small>Combine projects, writing, experience and media.</small></span></label>
+              </div>
+            </div>
+            <div class="field"><label class="title">Visual direction</label>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="theme" value="Dark & cinematic"><span>Dark & cinematic</span></label>
+                <label class="choice"><input type="radio" name="theme" value="Light & minimal"><span>Light & minimal</span></label>
+                <label class="choice"><input type="radio" name="theme" value="Bold & colorful"><span>Bold & colorful</span></label>
+                <label class="choice"><input type="radio" name="theme" value="Editorial"><span>Editorial</span></label>
+                <label class="choice"><input type="radio" name="theme" value="Corporate"><span>Corporate</span></label>
+                <label class="choice"><input type="radio" name="theme" value="Experimental"><span>Experimental</span></label>
+              </div>
+            </div>
+            <div class="field"><label class="title">Media you need</label>
+              <div class="choices">
+                <label class="choice"><input type="checkbox" name="media" value="Images"><span>Images</span></label>
+                <label class="choice"><input type="checkbox" name="media" value="Video"><span>Video</span></label>
+                <label class="choice"><input type="checkbox" name="media" value="Audio"><span>Audio</span></label>
+                <label class="choice"><input type="checkbox" name="media" value="Documents / PDF"><span>Documents / PDF</span></label>
+                <label class="choice"><input type="checkbox" name="media" value="Interactive demos"><span>Interactive demos</span></label>
+                <label class="choice"><input type="checkbox" name="media" value="External embeds"><span>External embeds</span></label>
+              </div>
+            </div>
+            <div class="field"><label class="title">Reference websites / portfolios</label><textarea name="references" placeholder="Paste links or names, one per line"></textarea></div>
+          </div>
+        </section>
+
+        <section class="step" data-step="6">
+          <div class="stepno">06</div><h2>Proof & numbers</h2>
+          <p class="desc">Optional metrics and testimonials. Do not invent numbers; leave them blank if you do not have them.</p>
+          <div class="card">
+            <div class="grid3">
+              <div class="field"><label class="title">Projects / works</label><input name="statWorks" placeholder="40+"></div>
+              <div class="field"><label class="title">Clients / organisations</label><input name="statClients" placeholder="25+"></div>
+              <div class="field"><label class="title">Years active</label><input name="statYears" placeholder="5"></div>
+            </div>
+            <div class="field"><label class="title">Key metrics / results</label><textarea name="metrics" placeholder="Increased conversion by 28%, published 12 papers, delivered 150 projects..."></textarea></div>
+            <div class="field"><label class="title">Testimonial 1</label><textarea name="testimonial1" placeholder='"Excellent work and communication." — Name, Organisation'></textarea></div>
+            <div class="field"><label class="title">Testimonial 2</label><textarea name="testimonial2"></textarea></div>
+            <div class="field"><label class="title">Testimonial 3</label><textarea name="testimonial3"></textarea></div>
+            <div class="field"><label class="title">Notable clients / organisations / publications</label><input name="brands" placeholder="Company A, University B, Publication C..."></div>
+          </div>
+        </section>
+
+        <section class="step" data-step="7">
+          <div class="stepno">07</div><h2>Links & conversion</h2>
+          <p class="desc">Tell the future portfolio where visitors should go and what action they should take.</p>
+          <div class="card">
+            <div class="grid2">
+              <div class="field"><label class="title">Website</label><input type="url" name="website" placeholder="https://..."></div>
+              <div class="field"><label class="title">LinkedIn</label><input type="url" name="linkedin" placeholder="https://linkedin.com/in/..."></div>
+              <div class="field"><label class="title">GitHub</label><input type="url" name="github" placeholder="https://github.com/..."></div>
+              <div class="field"><label class="title">Instagram</label><input type="url" name="instagram" placeholder="https://instagram.com/..."></div>
+              <div class="field"><label class="title">Behance / Dribbble</label><input type="url" name="design" placeholder="https://..."></div>
+              <div class="field"><label class="title">YouTube / Vimeo</label><input type="url" name="videoLink" placeholder="https://..."></div>
+              <div class="field"><label class="title">WhatsApp</label><input type="url" name="whatsapp" placeholder="https://wa.me/..."></div>
+              <div class="field"><label class="title">Resume / CV</label><input type="url" name="resume" placeholder="https://..."></div>
+            </div>
+            <div class="field"><label class="title">Primary call to action</label>
+              <div class="radio-list">
+                <label class="radio"><input type="radio" name="cta" value="Hire me"><span>Hire me / Start a project</span></label>
+                <label class="radio"><input type="radio" name="cta" value="Contact me"><span>Contact me</span></label>
+                <label class="radio"><input type="radio" name="cta" value="View my work"><span>View my work</span></label>
+                <label class="radio"><input type="radio" name="cta" value="Download my CV"><span>Download my CV</span></label>
+                <label class="radio"><input type="radio" name="cta" value="Book a consultation"><span>Book a consultation</span></label>
+              </div>
+            </div>
+            <div class="field"><label class="title">Availability</label>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="availability" value="Open for work"><span>Open for work</span></label>
+                <label class="choice"><input type="radio" name="availability" value="Open for selected projects"><span>Selected projects</span></label>
+                <label class="choice"><input type="radio" name="availability" value="Not available"><span>Not available</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" data-step="8">
+          <div class="stepno">08</div><h2>Review & export</h2>
+          <p class="desc">Your complete brief is generated locally. Nothing is sent to a server.</p>
+          <div class="notice"><b>Privacy model:</b> this product stores the current draft in your browser's localStorage. Exported JSON/TXT files remain on your device. No database, login, API or backend is required.</div>
+          <div class="summary" id="summary">Start filling the form to generate your brief.</div>
+          <div class="nav" style="border-top:0;margin-top:14px;padding-top:0">
+            <div class="right">
+              <button class="btn" type="button" id="copyBtn">Copy brief</button>
+              <button class="btn" type="button" id="txtBtn">Download TXT</button>
+              <button class="btn primary" type="button" id="printBtn">Print / Save PDF</button>
+            </div>
+          </div>
+        </section>
+
+      </form>
+
+      <div class="nav">
+        <button class="btn" id="prevBtn" type="button">← Back</button>
+        <div class="right"><span class="status" id="status"></span><button class="btn primary" id="nextBtn" type="button">Next →</button></div>
+      </div>
+      <div class="footer-note">Portfolio Forge • v1.0 • local-first static application • no database required</div>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const KEY = "portfolio-forge-v1";
+  const total = 8;
+  const names = ["Profile","Expertise","Featured Work","Career","Portfolio Experience","Proof","Links & CTA","Review & Export"];
+  let step = 1;
+  let projectSeq = 0;
+
+  const form = document.getElementById("form");
+  const projects = document.getElementById("projects");
+  const summary = document.getElementById("summary");
+  const status = document.getElementById("status");
+
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+  const arr = name => [...form.querySelectorAll(`[name="${name}"]:checked`)].map(x => x.value);
+
+  function toast(msg){
+    status.textContent = msg;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => status.textContent = "", 1800);
+  }
+
+  function projectTemplate(id, data = {}){
+    const el = document.createElement("div");
+    el.className = "project";
+    el.dataset.id = id;
+    el.innerHTML = `
+      <button type="button" class="remove">Remove</button>
+      <div class="grid2">
+        <div class="field"><label class="title">Work title</label><input data-p="title" value="${esc(data.title)}" placeholder="Project / case study / publication / product"></div>
+        <div class="field"><label class="title">Type / category</label><input data-p="category" value="${esc(data.category)}" placeholder="Project, client work, research, product..."></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label class="title">Client / organisation / context</label><input data-p="client" value="${esc(data.client)}" placeholder="Client, company, university, personal..."></div>
+        <div class="field"><label class="title">Year / duration</label><input data-p="year" value="${esc(data.year)}" placeholder="2026 / 3 months"></div>
+      </div>
+      <div class="field"><label class="title">Role / contribution</label><input data-p="role" value="${esc(data.role)}" placeholder="What exactly did you do?"></div>
+      <div class="field"><label class="title">Description / case study</label><textarea data-p="description" placeholder="Problem, approach, solution and outcome...">${esc(data.description)}</textarea></div>
+      <div class="field"><label class="title">Project link / media URL <span class="hint">Optional</span></label><input data-p="url" value="${esc(data.url)}" placeholder="https://..."></div>
+    `;
+    el.querySelector(".remove").onclick = () => { el.remove(); saveDraft(false); };
+    projects.appendChild(el);
+  }
+
+  function addProject(data){ projectSeq++; projectTemplate(projectSeq, data); }
+
+  function collectProjects(){
+    return [...projects.querySelectorAll(".project")].map(el => {
+      const o = {};
+      el.querySelectorAll("[data-p]").forEach(x => o[x.dataset.p] = x.value.trim());
+      return o;
+    }).filter(p => Object.values(p).some(Boolean));
+  }
+
+  function collect(){
+    const data = {};
+    new FormData(form).forEach((v,k) => {
+      if (k.startsWith("proj_")) return;
+      if (data[k] !== undefined) data[k] = Array.isArray(data[k]) ? [...data[k], v] : [data[k], v];
+      else data[k] = v;
+    });
+    data.category = arr("category");
+    data.media = arr("media");
+    data.projects = collectProjects();
+    data.generatedAt = new Date().toISOString();
+    data.product = "Portfolio Forge v1.0";
+    return data;
+  }
+
+  function setField(name, value){
+    if (value === undefined || value === null) return;
+    const nodes = form.querySelectorAll(`[name="${name}"]`);
+    if (!nodes.length) return;
+    if (nodes[0].type === "checkbox" || nodes[0].type === "radio"){
+      const values = Array.isArray(value) ? value : [value];
+      nodes.forEach(n => n.checked = values.includes(n.value));
+    } else nodes[0].value = value;
+  }
+
+  function applyData(data){
+    form.reset();
+    projects.innerHTML = "";
+    projectSeq = 0;
+    Object.keys(data || {}).forEach(k => { if (k !== "projects" && k !== "generatedAt" && k !== "product") setField(k, data[k]); });
+    (data.projects || []).forEach(p => addProject(p));
+    if (!projects.children.length) { addProject(); addProject(); }
+    updateSummary();
+  }
+
+  function saveDraft(show = true){
+    localStorage.setItem(KEY, JSON.stringify(collect()));
+    if (show) toast("Draft saved locally ✓");
+  }
+
+  function loadDraft(){
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) applyData(JSON.parse(raw));
+      else { addProject(); addProject(); }
+    } catch(e) {
+      console.warn(e);
+      addProject(); addProject();
+    }
+  }
+
+  function brief(){
+    const d = collect();
+    const lines = [];
+    const put = (label, value) => lines.push(`${label}: ${value || "—"}`);
+    const section = title => { lines.push(""); lines.push(title.toUpperCase()); lines.push("=".repeat(title.length)); };
+
+    lines.push("PORTFOLIO FORGE — PROFESSIONAL PORTFOLIO BRIEF");
+    lines.push("Generated locally • No database required");
+    section("Professional Profile");
+    put("Name",d.name); put("Professional title",d.title); put("Profession / industry",d.profession);
+    put("Tagline",d.tagline); put("Email",d.email); put("Phone",d.phone); put("Location",d.location);
+    put("Experience",d.experience); put("Status",d.status); put("Bio",d.bio);
+
+    section("Expertise & Services");
+    put("Categories",d.category?.join(", ")); put("Core skills",d.skills); put("Services",d.services);
+    put("Tools / technologies / equipment",d.tools); put("Industries",d.industries);
+
+    section("Featured Work");
+    if (d.projects.length) d.projects.forEach((p,i) => {
+      lines.push(""); lines.push(`${i+1}. ${p.title || "(Untitled)"}`);
+      put("   Type",p.category); put("   Client / context",p.client); put("   Year / duration",p.year);
+      put("   Role",p.role); put("   Description",p.description); put("   Link",p.url);
+    }); else lines.push("No work items added.");
+
+    section("Career & Credibility");
+    put("Work experience",d.experienceDetails); put("Education",d.education); put("Certifications / licenses",d.certifications);
+    put("Awards / achievements",d.achievements); put("Publications / talks / media",d.publications);
+
+    section("Portfolio Experience");
+    put("Layout",d.layout); put("Theme",d.theme); put("Media",d.media?.join(", ")); put("Reference sites",d.references);
+
+    section("Proof & Numbers");
+    put("Projects / works",d.statWorks); put("Clients / organisations",d.statClients); put("Years active",d.statYears);
+    put("Key metrics / results",d.metrics); put("Testimonial 1",d.testimonial1); put("Testimonial 2",d.testimonial2);
+    put("Testimonial 3",d.testimonial3); put("Notable clients / organisations",d.brands);
+
+    section("Links & Conversion");
+    put("Website",d.website); put("LinkedIn",d.linkedin); put("GitHub",d.github); put("Instagram",d.instagram);
+    put("Behance / Dribbble",d.design); put("YouTube / Vimeo",d.videoLink); put("WhatsApp",d.whatsapp);
+    put("Resume / CV",d.resume); put("Primary CTA",d.cta); put("Availability",d.availability);
+
+    return lines.join("\n");
+  }
+
+  function updateSummary(){ summary.textContent = brief(); }
+
+  function show(n){
+    step = Math.max(1,Math.min(total,n));
+    document.querySelectorAll(".step").forEach(s => s.classList.toggle("active", +s.dataset.step === step));
+    document.getElementById("prevBtn").disabled = step === 1;
+    document.getElementById("nextBtn").textContent = step === total ? "Finish ✓" : "Next →";
+    document.getElementById("progressFill").style.width = `${step/total*100}%`;
+    document.getElementById("stepLabel").textContent = `Section ${step} of ${total}`;
+    document.getElementById("stepName").textContent = names[step-1];
+    document.querySelectorAll(".stepnav button").forEach((b,i) => {
+      b.classList.toggle("active", i+1 === step);
+      b.classList.toggle("done", i+1 < step);
+    });
+    if (step === total) updateSummary();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  const nav = document.getElementById("stepNav");
+  names.forEach((n,i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = `${String(i+1).padStart(2,"0")}  ${n}`;
+    b.onclick = () => show(i+1); nav.appendChild(b);
+  });
+
+  document.getElementById("nextBtn").onclick = () => { saveDraft(false); show(step < total ? step+1 : total); };
+  document.getElementById("prevBtn").onclick = () => show(step-1);
+  document.getElementById("addProject").onclick = () => { addProject(); saveDraft(false); };
+  document.getElementById("saveBtn").onclick = () => saveDraft(true);
+
+  document.getElementById("exportBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify(collect(),null,2)],{type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "portfolio-forge-brief.json"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast("JSON exported ✓");
+  };
+
+  document.getElementById("importBtn").onclick = () => document.getElementById("fileInput").click();
+  document.getElementById("fileInput").onchange = async e => {
+    const file = e.target.files[0]; if(!file) return;
+    try { applyData(JSON.parse(await file.text())); saveDraft(false); toast("JSON imported ✓"); show(8); }
+    catch { toast("Invalid JSON file"); }
+    e.target.value = "";
+  };
+
+  document.getElementById("resetBtn").onclick = () => {
+    if (!confirm("Reset the entire portfolio brief and delete the local draft?")) return;
+    localStorage.removeItem(KEY); form.reset(); projects.innerHTML=""; projectSeq=0; addProject(); addProject(); updateSummary(); show(1); toast("Draft reset");
+  };
+
+  document.getElementById("copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(brief()); toast("Brief copied ✓"); }
+    catch { toast("Copy unavailable — select the brief manually"); }
+  };
+
+  document.getElementById("txtBtn").onclick = () => {
+    const blob = new Blob([brief()],{type:"text/plain;charset=utf-8"});
+    const a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="portfolio-brief.txt"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+
+  document.getElementById("printBtn").onclick = () => { updateSummary(); window.print(); };
+
+  form.addEventListener("input", () => {
+    clearTimeout(form._saveTimer);
+    form._saveTimer = setTimeout(() => { saveDraft(false); if(step===8) updateSummary(); }, 400);
+  });
+  form.addEventListener("change", () => { saveDraft(false); if(step===8) updateSummary(); });
+
+  loadDraft();
+  show(1);
+})();
+</script>
+</body>
+</html>
